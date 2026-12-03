@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="ระบบบันทึกการบำรุงรักษารถ (Vehicle Maintenance Record System) - Mobile Web Application">
+  <title>ระบบบันทึกการบำรุงรักษารถ (Vehicle Maintenance Record System)</title>
+  
+  <!-- Google Fonts for Thai Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- แถบเครื่องมือจำลอง (นอกกรอบจอมือถือ) สำหรับการทดสอบและสลับหน้าจอตามภาพ Wireframe -->
+  <aside class="demo-utility-strip" aria-label="แถบเครื่องมือทดสอบ">
+    <div class="demo-title-group">
+      <span class="demo-pill-badge">Demo Mode</span>
+      <span>ระบบบันทึกการบำรุงรักษารถ (UX/UI Prototype)</span>
+    </div>
+
+    <div class="demo-controls-group">
+      <!-- ตัวเลือกกระโดดไปยังหน้าจอทั้ง 8 หน้าตามภาพ -->
+      <label for="global-screen-switcher" style="font-size: 0.8rem; font-weight: 600; color: #17375e;">เลือกหน้าจอ:</label>
+      <select id="global-screen-switcher" class="demo-role-select" aria-label="เลือกหน้าจอที่ต้องการดู">
+        <option value="login">1. หน้าเข้าสู่ระบบ</option>
+        <option value="dashboard">2. แผงควบคุม</option>
+        <option value="vehicles">3. รายการข้อมูลรถ</option>
+        <option value="vehicle-detail">4. รายละเอียดรถและประวัติ</option>
+        <option value="maintenance-add">5. บันทึกการบำรุงรักษา</option>
+        <option value="schedules">6. กำหนดการบำรุงรักษา</option>
+        <option value="issues">7. แจ้งปัญหารถ</option>
+        <option value="reports">8. รายงานการบำรุงรักษารถ</option>
+      </select>
+
+      <label for="global-role-switcher" style="font-size: 0.8rem; font-weight: 600; color: #17375e;">บทบาท:</label>
+      <select id="global-role-switcher" class="demo-role-select" aria-label="สลับบทบาทผู้ใช้งาน">
+        <option value="officer">ผู้ดูแลรถ / เจ้าหน้าที่</option>
+        <option value="driver">พนักงานขับรถ</option>
+        <option value="executive">ผู้บริหาร</option>
+        <option value="admin">ผู้ดูแลระบบ</option>
+      </select>
+
+      <button id="btn-reset-mock-data" class="demo-reset-btn" title="คืนค่าข้อมูลเป็นข้อมูลจำลองเริ่มต้นตามแบบ Wireframe">
+        🔄 รีเซ็ตข้อมูล
+      </button>
+    </div>
+  </aside>
+
+  <!-- พื้นที่จัดแสดงกรอบจอมือถือตามภาพ Wireframe -->
+  <main class="app-canvas">
+    
+    <!-- กรอบตัวเครื่องโทรศัพท์มือถือ (Phone Mockup Frame) -->
+    <div class="phone-mockup-frame">
+
+      <!-- ========================================================= -->
+      <!-- หน้า 1: หน้าเข้าสู่ระบบ (Screen 1) -->
+      <!-- ========================================================= -->
+      <section id="screen-login" class="app-screen active">
+        <div class="screen-navy-header">เข้าสู่ระบบ</div>
+
+        <div class="section-title-navy">ระบบบันทึกการบำรุงรักษารถ</div>
+
+        <form id="form-login" action="form_handler.php" method="POST" novalidate>
+          <input type="hidden" name="form_type" value="login">
+          <div class="form-group-custom">
+            <label class="label-navy" for="login-username">ชื่อผู้ใช้งาน</label>
+            <input type="text" id="login-username" name="login-username" class="input-custom" placeholder="กรอกชื่อผู้ใช้งาน" value="officer" required autocomplete="username">
+          </div>
+
+          <div class="form-group-custom">
+            <label class="label-navy" for="login-password">รหัสผ่าน</label>
+            <input type="password" id="login-password" name="login-password" class="input-custom" placeholder="กรอกรหัสผ่าน" value="123456" required autocomplete="current-password">
+          </div>
+
+          <button type="submit" class="btn-blue-action">เข้าสู่ระบบ</button>
+
+          <div class="helper-text-muted">หากลืมรหัสผ่าน กรุณาติดต่อผู้ดูแลระบบ</div>
+        </form>
+
+        <div class="screen-bottom-spacer"></div>
+
+        <nav class="phone-bottom-nav" aria-label="แถบเมนูหลัก">
+          <a class="bottom-nav-link" data-nav="dashboard">หน้าหลัก</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="vehicles">ข้อมูลรถ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="schedules">กำหนดการ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link nav-active" data-nav="login">บัญชี</a>
+        </nav>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- หน้า 2: แผงควบคุม (Screen 2: Dashboard) -->
+      <!-- ========================================================= -->
+      <section id="screen-dashboard" class="app-screen">
+        <div class="screen-navy-header">แผงควบคุม</div>
+
+        <div class="section-title-navy">ภาพรวมการบำรุงรักษารถ</div>
+
+        <!-- กล่องข้อมูล 1: รถทั้งหมด -->
+        <div id="dash-total-vehicles" class="info-box-white">รถทั้งหมด : 24 คัน</div>
+
+        <!-- กล่องข้อมูล 2: ใกล้ถึงกำหนด (สีฟ้าอ่อน ข้อความเขียว) -->
+        <div id="dash-upcoming-schedules" class="info-box-pale-blue text-status-green">ใกล้ถึงกำหนด : 5 รายการ</div>
+
+        <!-- กล่องข้อมูล 3: เกินกำหนด (สีฟ้าอ่อน ข้อความแดง) -->
+        <div id="dash-overdue-schedules" class="info-box-pale-blue text-status-red">เกินกำหนด : 2 รายการ</div>
+
+        <!-- กล่องข้อมูล 4: ค่าใช้จ่ายเดือนนี้ -->
+        <div id="dash-monthly-expenses" class="info-box-white">ค่าใช้จ่ายเดือนนี้ : 18,500 บาท</div>
+
+        <!-- ปุ่มแอ็กชันสีฟ้า 2 ปุ่มตามภาพ -->
+        <button class="btn-blue-action" data-nav="vehicles">ข้อมูลรถ | ประวัติซ่อม</button>
+        <button class="btn-blue-action" data-nav="schedules">กำหนดการ | รายงาน</button>
+
+        <!-- รายการแจ้งเตือนล่าสุด -->
+        <div id="dash-latest-alert" class="alert-subtext-left">รายการแจ้งเตือนล่าสุด : รถทะเบียน กข 1234</div>
+
+        <div class="screen-bottom-spacer"></div>
+
+        <nav class="phone-bottom-nav" aria-label="แถบเมนูหลัก">
+          <a class="bottom-nav-link nav-active" data-nav="dashboard">หน้าหลัก</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="vehicles">ข้อมูลรถ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="schedules">กำหนดการ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="login">บัญชี</a>
+        </nav>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- หน้า 3: รายการข้อมูลรถ (Screen 3: Vehicles List) -->
+      <!-- ========================================================= -->
+      <section id="screen-vehicles" class="app-screen">
+        <div class="screen-navy-header">รายการข้อมูลรถ</div>
+
+        <div class="section-title-navy">ข้อมูลรถทั้งหมด</div>
+
+        <!-- ช่องค้นหาทะเบียนรถ / ยี่ห้อ / รุ่น (เชื่อมต่อ PHP Array) -->
+        <div class="form-group-custom" style="margin-bottom: 10px;">
+          <input type="text" id="vehicle-search-input" class="input-custom" placeholder="ค้นหาทะเบียนรถ / ยี่ห้อ / รุ่น" autocomplete="off">
+        </div>
+        <div class="helper-text-muted" style="text-align: right; margin: -4px 0 8px;">
+          <a href="search_vehicles.php" style="color: #357bb5; text-decoration: none;">เปิดหน้าค้นหาแบบ PHP Array →</a>
+        </div>
+
+        <!-- ปุ่มเพิ่มข้อมูลรถ -->
+        <button class="btn-blue-action" onclick="app.openAddVehicleModal()">เพิ่มข้อมูลรถ</button>
+
+        <!-- รายการการ์ดรถ -->
+        <div id="vehicles-list-container" style="overflow-y: auto; max-height: 480px; padding-right: 2px;">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+
+        <div class="screen-bottom-spacer"></div>
+
+        <nav class="phone-bottom-nav" aria-label="แถบเมนูหลัก">
+          <a class="bottom-nav-link" data-nav="dashboard">หน้าหลัก</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link nav-active" data-nav="vehicles">ข้อมูลรถ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="schedules">กำหนดการ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="login">บัญชี</a>
+        </nav>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- หน้า 4: รายละเอียดรถและประวัติ (Screen 4: Vehicle Detail & History) -->
+      <!-- ========================================================= -->
+      <section id="screen-vehicle-detail" class="app-screen">
+        <div class="screen-navy-header">รายละเอียดรถและประวัติ</div>
+
+        <div id="detail-title-plate" class="section-title-navy">รายละเอียดรถ : กข 1234</div>
+
+        <!-- กล่อง 1: ยี่ห้อ / รุ่น -->
+        <div id="detail-box-model" class="info-box-white">ยี่ห้อ / รุ่น : โตโยต้า ไฮลักซ์</div>
+
+        <!-- กล่อง 2: เลขไมล์ล่าสุด -->
+        <div id="detail-box-mileage" class="info-box-white">เลขไมล์ล่าสุด : 85,200 กม.</div>
+
+        <!-- กล่อง 3: สถานะรถ (สีฟ้าอ่อน ข้อความเขียว) -->
+        <div id="detail-box-status" class="info-box-pale-blue text-status-green">สถานะรถ : ใช้งานปกติ</div>
+
+        <!-- หัวข้อประวัติการบำรุงรักษา -->
+        <div class="section-title-navy" style="margin-top: 14px;">ประวัติการบำรุงรักษา</div>
+
+        <!-- รายการประวัติงานซ่อม -->
+        <div id="detail-history-container" style="overflow-y: auto; max-height: 220px; padding-right: 2px;">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+
+        <!-- ปุ่มบันทึกการบำรุงรักษา -->
+        <button id="detail-btn-add-mnt" class="btn-blue-action" data-nav="maintenance-add" data-param-id="V01">บันทึกการบำรุงรักษา</button>
+
+        <div class="screen-bottom-spacer"></div>
+
+        <nav class="phone-bottom-nav" aria-label="แถบเมนูหลัก">
+          <a class="bottom-nav-link" data-nav="dashboard">หน้าหลัก</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link nav-active" data-nav="vehicles">ข้อมูลรถ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="schedules">กำหนดการ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="login">บัญชี</a>
+        </nav>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- หน้า 5: บันทึกการบำรุงรักษา (Screen 5: Add Maintenance Log) -->
+      <!-- ตามภาพ Wireframe ชุดที่ 2 ภาพที่ 1 -->
+      <!-- ========================================================= -->
+      <section id="screen-maintenance-add" class="app-screen">
+        <div class="screen-navy-header">บันทึกการบำรุงรักษา</div>
+
+        <div class="section-title-navy">เพิ่มบันทึกการบำรุงรักษา</div>
+
+        <form id="form-maintenance" action="form_handler.php" method="POST" novalidate>
+          <input type="hidden" name="form_type" value="maintenance">
+          <!-- ช่อง 1: เลือกรถ -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <select id="mnt-select-vehicle" name="mnt-select-vehicle" class="input-custom">
+              <option value="V01" selected>เลือกรถ : กข 1234</option>
+              <option value="V02">เลือกรถ : ขค 5678</option>
+            </select>
+          </div>
+
+          <!-- ช่อง 2: วันที่เข้ารับบริการ -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <input type="text" id="mnt-input-date" name="mnt-input-date" class="input-custom" placeholder="วันที่เข้ารับบริการ : วัน/เดือน/ปี" value="วันที่เข้ารับบริการ : วัน/เดือน/ปี">
+          </div>
+
+          <!-- ช่อง 3: เลขไมล์ -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <input type="text" id="mnt-input-mileage" name="mnt-input-mileage" class="input-custom" placeholder="เลขไมล์ : กรอกจำนวนกิโลเมตร" value="เลขไมล์ : กรอกจำนวนกิโลเมตร">
+          </div>
+
+          <!-- ช่อง 4: ประเภทงาน -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <select id="mnt-select-type" name="mnt-select-type" class="input-custom">
+              <option value="" selected>ประเภทงาน : เลือกประเภทงาน</option>
+              <option value="เปลี่ยนน้ำมันเครื่อง">ประเภทงาน : เปลี่ยนน้ำมันเครื่อง</option>
+              <option value="เปลี่ยนยางรถยนต์">ประเภทงาน : เปลี่ยนยางรถยนต์</option>
+              <option value="ตรวจเช็กระบบเบรก">ประเภทงาน : ตรวจเช็กระบบเบรก</option>
+              <option value="เช็คระยะตามรอบ">ประเภทงาน : เช็คระยะตามรอบ</option>
+            </select>
+          </div>
+
+          <!-- ช่อง 5: รายละเอียดงาน / อะไหล่ที่ใช้ -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <input type="text" id="mnt-input-details" name="mnt-input-details" class="input-custom" placeholder="รายละเอียดงาน / อะไหล่ที่ใช้" value="รายละเอียดงาน / อะไหล่ที่ใช้">
+          </div>
+
+          <!-- ช่อง 6: ผู้ดำเนินการ -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <input type="text" id="mnt-input-provider" name="mnt-input-provider" class="input-custom" placeholder="ผู้ดำเนินการ : ระบุชื่อหรืออู่ซ่อม" value="ผู้ดำเนินการ : ระบุชื่อหรืออู่ซ่อม">
+          </div>
+
+          <!-- ช่อง 7: ค่าแรง / ค่าอะไหล่ / ค่าใช้จ่ายอื่น -->
+          <div class="form-group-custom" style="margin-bottom: 8px;">
+            <input type="text" id="mnt-input-cost" name="mnt-input-cost" class="input-custom" placeholder="ค่าแรง / ค่าอะไหล่ / ค่าใช้จ่ายอื่น" value="ค่าแรง / ค่าอะไหล่ / ค่าใช้จ่ายอื่น">
+          </div>
+
+          <!-- ข้อความแนบรูปใบเสร็จหรือหลักฐาน -->
+          <div class="helper-text-muted" style="text-align: left; margin: 2px 0 12px 2px; cursor: pointer;">
+            แนบรูปใบเสร็จหรือหลักฐาน
+          </div>
+
+          <!-- ปุ่มบันทึกข้อมูลสีฟ้า -->
+          <button type="submit" class="btn-blue-action">บันทึกข้อมูล</button>
+        </form>
+
+        <div class="screen-bottom-spacer"></div>
+
+        <nav class="phone-bottom-nav" aria-label="แถบเมนูหลัก">
+          <a class="bottom-nav-link" data-nav="dashboard">หน้าหลัก</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="vehicles">ข้อมูลรถ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="schedules">กำหนดการ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="login">บัญชี</a>
+        </nav>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- หน้า 6: กำหนดการบำรุงรักษา (Screen 6: Schedules) -->
+      <!-- ตามภาพ Wireframe ชุดที่ 2 ภาพที่ 2 -->
+      <!-- ========================================================= -->
+      <section id="screen-schedules" class="app-screen">
+        <div class="screen-navy-header">กำหนดการบำรุงรักษา</div>
+
+        <div class="section-title-navy">กำหนดการบำรุงรักษา</div>
+
+        <!-- ตัวกรอง : ทั้งหมด / ใกล้ถึงกำหนด -->
+        <div class="form-group-custom" style="margin-bottom: 12px;">
+          <select id="schedule-filter-select" class="input-custom">
+            <option value="all" selected>ตัวกรอง : ทั้งหมด / ใกล้ถึงกำหนด</option>
+            <option value="upcoming">ตัวกรอง : ใกล้ถึงกำหนด</option>
+            <option value="overdue">ตัวกรอง : เกินกำหนด</option>
+          </select>
+        </div>
+
+        <!-- รถทะเบียน กข 1234 -->
+        <div class="section-title-navy" style="margin: 4px 0 6px 0;">รถทะเบียน กข 1234</div>
+        <div class="info-box-white" style="margin-bottom: 4px;">เปลี่ยนน้ำมันเครื่อง</div>
+        <div class="card-subtext" style="margin-bottom: 8px;">กำหนดวันที่ 20/11/2569 หรือ 90,000 กม.</div>
+        <div class="info-box-pale-blue text-status-green" style="margin-bottom: 10px;">สถานะ : ใกล้ถึงกำหนด</div>
+
+        <!-- ปุ่มแก้ไขกำหนดการสีฟ้า -->
+        <button class="btn-blue-action" onclick="app.openEditScheduleModal('SCH-001')">แก้ไขกำหนดการ</button>
+
+        <!-- รถทะเบียน ขค 5678 -->
+        <div class="section-title-navy" style="margin: 10px 0 6px 0;">รถทะเบียน ขค 5678</div>
+        <div class="info-box-white" style="margin-bottom: 8px;">ตรวจเช็กระบบเบรก</div>
+        <div class="info-box-pale-blue text-status-red" style="margin-bottom: 12px;">สถานะ : เกินกำหนด</div>
+
+        <div class="screen-bottom-spacer"></div>
+
+        <nav class="phone-bottom-nav" aria-label="แถบเมนูหลัก">
+          <a class="bottom-nav-link" data-nav="dashboard">หน้าหลัก</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="vehicles">ข้อมูลรถ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link nav-active" data-nav="schedules">กำหนดการ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="login">บัญชี</a>
+        </nav>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- หน้า 7: แจ้งปัญหารถ (Screen 7: Report Issue) -->
+      <!-- ตามภาพ Wireframe ชุดที่ 2 ภาพที่ 3 -->
+      <!-- ========================================================= -->
+      <section id="screen-issues" class="app-screen">
+        <div class="screen-navy-header">แจ้งปัญหารถ</div>
+
+        <div class="section-title-navy">แจ้งปัญหารถ</div>
+
+        <form id="form-report-issue" action="form_handler.php" method="POST" novalidate>
+          <input type="hidden" name="form_type" value="report_issue">
+          <input type="hidden" id="issue-urgency" name="issue-urgency" value="normal">
+          <!-- ช่อง 1: เลือกรถ -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <select id="issue-select-vehicle" name="issue-select-vehicle" class="input-custom">
+              <option value="" selected>เลือกรถ : เลือกทะเบียนรถ</option>
+              <option value="V01">เลือกรถ : กข 1234</option>
+              <option value="V02">เลือกรถ : ขค 5678</option>
+            </select>
+          </div>
+
+          <!-- ช่อง 2: วันที่พบปัญหา -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <input type="text" id="issue-input-date" name="issue-input-date" class="input-custom" placeholder="วันที่พบปัญหา : วัน/เดือน/ปี" value="วันที่พบปัญหา : วัน/เดือน/ปี">
+          </div>
+
+          <!-- ช่อง 3: อาการที่พบ / รายละเอียดปัญหา -->
+          <div class="form-group-custom" style="margin-bottom: 10px;">
+            <input type="text" id="issue-input-desc" name="issue-input-desc" class="input-custom" placeholder="อาการที่พบ / รายละเอียดปัญหา" value="อาการที่พบ / รายละเอียดปัญหา">
+          </div>
+
+          <!-- ระดับความเร่งด่วน -->
+          <div class="section-title-navy" style="margin: 10px 0 6px 0;">ระดับความเร่งด่วน</div>
+
+          <!-- กล่องตัวเลือกระดับความเร่งด่วน: ปกติ | เร่งด่วน | ฉุกเฉิน -->
+          <div class="info-box-white" style="margin-bottom: 6px; display: flex; justify-content: space-around; align-items: center; padding: 10px 14px;">
+            <span class="urgency-option active" data-urgency="normal" style="cursor: pointer; font-weight: 700; color: #17375e;">ปกติ</span>
+            <span style="color: #cbd5e1;">|</span>
+            <span class="urgency-option" data-urgency="urgent" style="cursor: pointer; color: #64748b;">เร่งด่วน</span>
+            <span style="color: #cbd5e1;">|</span>
+            <span class="urgency-option" data-urgency="emergency" style="cursor: pointer; color: #64748b;">ฉุกเฉิน</span>
+          </div>
+
+          <!-- แนบภาพประกอบ (ถ้ามี) -->
+          <div class="helper-text-muted" style="text-align: left; margin: 4px 0 12px 2px; cursor: pointer;">
+            แนบภาพประกอบ (ถ้ามี)
+          </div>
+
+          <!-- ปุ่มส่งแจ้งปัญหาสีฟ้า -->
+          <button type="submit" class="btn-blue-action">ส่งแจ้งปัญหา</button>
+
+          <!-- ข้อความระบบแสดงข้อความยืนยันหลังส่ง -->
+          <div class="helper-text-muted" style="margin-top: 6px;">
+            ระบบแสดงข้อความยืนยันหลังส่ง
+          </div>
+        </form>
+
+        <div class="screen-bottom-spacer"></div>
+
+        <nav class="phone-bottom-nav" aria-label="แถบเมนูหลัก">
+          <a class="bottom-nav-link" data-nav="dashboard">หน้าหลัก</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="vehicles">ข้อมูลรถ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="schedules">กำหนดการ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="login">บัญชี</a>
+        </nav>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- หน้า 8: รายงานการบำรุงรักษารถ (Screen 8: Reports) -->
+      <!-- ตามภาพ Wireframe ชุดที่ 2 ภาพที่ 4 -->
+      <!-- ========================================================= -->
+      <section id="screen-reports" class="app-screen">
+        <div class="screen-navy-header">รายงานการบำรุงรักษารถ</div>
+
+        <div class="section-title-navy">รายงานการบำรุงรักษา</div>
+
+        <!-- ช่อง 1: เลือกรถ : รถทั้งหมด -->
+        <div class="form-group-custom" style="margin-bottom: 10px;">
+          <select id="report-select-vehicle" class="input-custom">
+            <option value="all" selected>เลือกรถ : รถทั้งหมด</option>
+            <option value="V01">เลือกรถ : กข 1234</option>
+            <option value="V02">เลือกรถ : ขค 5678</option>
+          </select>
+        </div>
+
+        <!-- ช่อง 2: ตั้งแต่วันที่ -->
+        <div class="form-group-custom" style="margin-bottom: 10px;">
+          <input type="text" id="report-date-from" class="input-custom" placeholder="ตั้งแต่วันที่ : วัน/เดือน/ปี" value="ตั้งแต่วันที่ : วัน/เดือน/ปี">
+        </div>
+
+        <!-- ช่อง 3: ถึงวันที่ -->
+        <div class="form-group-custom" style="margin-bottom: 10px;">
+          <input type="text" id="report-date-to" class="input-custom" placeholder="ถึงวันที่ : วัน/เดือน/ปี" value="ถึงวันที่ : วัน/เดือน/ปี">
+        </div>
+
+        <!-- ช่อง 4: ประเภทงาน -->
+        <div class="form-group-custom" style="margin-bottom: 12px;">
+          <select id="report-select-type" class="input-custom">
+            <option value="all" selected>ประเภทงาน : ทุกประเภท</option>
+            <option value="oil">ประเภทงาน : เปลี่ยนน้ำมันเครื่อง</option>
+            <option value="tires">ประเภทงาน : เปลี่ยนยางรถยนต์</option>
+            <option value="brakes">ประเภทงาน : ตรวจเช็กระบบเบรก</option>
+          </select>
+        </div>
+
+        <!-- ปุ่มค้นหารายงานสีฟ้า -->
+        <button id="btn-search-report" class="btn-blue-action" style="margin-bottom: 12px;" onclick="app.handleSearchReport()">ค้นหารายงาน</button>
+
+        <!-- กล่องสีฟ้าอ่อนตัวหนังสือสีแดง: ค่าใช้จ่ายรวม : 27,800 บาท -->
+        <div id="report-result-total" class="info-box-pale-blue text-status-red" style="margin-bottom: 10px;">
+          ค่าใช้จ่ายรวม : 27,800 บาท
+        </div>
+
+        <!-- กล่องสีขาวกรอบเส้น: จำนวนครั้งที่บำรุงรักษา : 8 ครั้ง -->
+        <div id="report-result-count" class="info-box-white" style="margin-bottom: 12px;">
+          จำนวนครั้งที่บำรุงรักษา : 8 ครั้ง
+        </div>
+
+        <div class="section-title-navy" style="margin: 10px 0 10px 0;">รายการประวัติและค่าใช้จ่าย</div>
+
+        <!-- ปุ่มพิมพ์ / ส่งออกรายงานสีฟ้า -->
+        <button id="btn-export-report" class="btn-blue-action" onclick="app.handleExportReport()">พิมพ์ / ส่งออกรายงาน</button>
+
+        <div class="screen-bottom-spacer"></div>
+
+        <nav class="phone-bottom-nav" aria-label="แถบเมนูหลัก">
+          <a class="bottom-nav-link" data-nav="dashboard">หน้าหลัก</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="vehicles">ข้อมูลรถ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="schedules">กำหนดการ</a>
+          <span class="nav-divider">|</span>
+          <a class="bottom-nav-link" data-nav="login">บัญชี</a>
+        </nav>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODALS (หน้าต่างป๊อปอัป) -->
+  <!-- ========================================================= -->
+
+  <!-- Modal 1: เพิ่มข้อมูลรถใหม่ -->
+  <div id="modal-add-vehicle" class="modal" role="dialog" aria-labelledby="modal-add-veh-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-add-veh-title" class="modal-title">➕ เพิ่มข้อมูลรถใหม่</h3>
+        <button class="modal-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <form id="form-add-vehicle" action="form_handler.php" method="POST" novalidate>
+        <input type="hidden" name="form_type" value="add_vehicle">
+        <div class="modal-body">
+          <div class="form-group-custom">
+            <label class="label-navy" for="veh-plate">ทะเบียนรถ</label>
+            <input type="text" id="veh-plate" name="veh-plate" class="input-custom" placeholder="เช่น กข 9999" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="label-navy" for="veh-brand">ยี่ห้อ</label>
+            <input type="text" id="veh-brand" name="veh-brand" class="input-custom" placeholder="เช่น โตโยต้า" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="label-navy" for="veh-model">รุ่น</label>
+            <input type="text" id="veh-model" name="veh-model" class="input-custom" placeholder="เช่น ไฮลักซ์" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="label-navy" for="veh-type">ประเภทรถ</label>
+            <select id="veh-type" name="veh-type" class="input-custom">
+              <option value="รถกระบะ">รถกระบะ</option>
+              <option value="รถตู้">รถตู้</option>
+              <option value="รถเก๋ง">รถเก๋ง</option>
+              <option value="รถบรรทุก">รถบรรทุก</option>
+            </select>
+          </div>
+          <div class="form-group-custom">
+            <label class="label-navy" for="veh-mileage">เลขไมล์ปัจจุบัน (กม.)</label>
+            <input type="number" id="veh-mileage" name="veh-mileage" class="input-custom" placeholder="0" min="0" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary-action modal-close-btn">ยกเลิก</button>
+          <button type="submit" class="btn-blue-action" style="width: auto; margin: 0; padding: 8px 16px;">บันทึกข้อมูลรถ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: แก้ไข / เพิ่มกำหนดการบำรุงรักษา -->
+  <div id="modal-edit-schedule" class="modal" role="dialog" aria-labelledby="modal-edit-sch-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-edit-sch-title" class="modal-title">⚙️ แก้ไขกำหนดการบำรุงรักษา</h3>
+        <button class="modal-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <form id="form-edit-schedule" action="form_handler.php" method="POST" novalidate>
+        <input type="hidden" name="form_type" value="edit_schedule">
+        <div class="modal-body">
+          <div class="form-group-custom">
+            <label class="label-navy">รถทะเบียน</label>
+            <input type="text" id="sch-edit-plate" name="sch-edit-plate" class="input-custom" value="กข 1234" readonly>
+          </div>
+          <div class="form-group-custom">
+            <label class="label-navy" for="sch-edit-type">รายการตรวจเช็ก</label>
+            <input type="text" id="sch-edit-type" name="sch-edit-type" class="input-custom" value="เปลี่ยนน้ำมันเครื่อง" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="label-navy" for="sch-edit-date">วันที่เป้าหมาย</label>
+            <input type="text" id="sch-edit-date" name="sch-edit-date" class="input-custom" value="20/11/2569">
+          </div>
+          <div class="form-group-custom">
+            <label class="label-navy" for="sch-edit-mileage">เลขไมล์เป้าหมาย (กม.)</label>
+            <input type="number" id="sch-edit-mileage" name="sch-edit-mileage" class="input-custom" value="90000">
+          </div>
+          <div class="form-group-custom">
+            <label class="label-navy" for="sch-edit-status">สถานะ</label>
+            <select id="sch-edit-status" name="sch-edit-status" class="input-custom">
+              <option value="upcoming" selected>ใกล้ถึงกำหนด</option>
+              <option value="overdue">เกินกำหนด</option>
+              <option value="normal">ปกติ</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary-action modal-close-btn">ยกเลิก</button>
+          <button type="submit" class="btn-blue-action" style="width: auto; margin: 0; padding: 8px 16px;">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- กล่องแจ้งเตือน Toast -->
+  <div id="app-toast" class="app-toast"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

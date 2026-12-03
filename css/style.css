@@ -1,0 +1,390 @@
+/* ==========================================================================
+   style.css - Mobile-First Layout & Theme
+   Vehicle Maintenance Record System
+   ออกแบบตรงตาม Wireframe ภาพหน้าจอ 1-4:
+   1. หน้าเข้าสู่ระบบ
+   2. แผงควบคุม
+   3. รายการข้อมูลรถ
+   4. รายละเอียดรถและประวัติ
+   ========================================================================== */
+
+:root {
+  /* Colors based on Wireframe images */
+  --navy-header: #17375e;
+  --navy-text: #17375e;
+  --frame-border: #16365c;
+  --btn-blue: #357bb5;
+  --btn-blue-hover: #2b689d;
+  --btn-blue-active: #235885;
+  --box-border: #d4dfea;
+  --pale-blue-bg: #edf5fb;
+  --status-green: #167a3a;
+  --status-red: #c5221f;
+  --text-dark: #2c3e50;
+  --text-muted: #64748b;
+  --text-placeholder: #8da2b5;
+  --bg-page: #f1f5f9;
+  --bg-white: #ffffff;
+
+  /* Typography */
+  --font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Prompt", "Segoe UI", Roboto, sans-serif;
+}
+
+/* CSS Reset & Defaults */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-page);
+  color: var(--text-dark);
+  line-height: 1.45;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Top Utility Strip (Outside Phone Screen) --- */
+.demo-utility-strip {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.85rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.demo-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--navy-header);
+}
+
+.demo-pill-badge {
+  background: #f59e0b;
+  color: #ffffff;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.demo-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-role-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  color: var(--navy-header);
+  background-color: #fff;
+  cursor: pointer;
+  outline: none;
+}
+
+.demo-reset-btn {
+  background: #fff;
+  border: 1px solid #d97706;
+  color: #b45309;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.demo-reset-btn:hover {
+  background: #f59e0b;
+  color: #fff;
+}
+
+/* --- Main Canvas & Phone Mockup Frame --- */
+.app-canvas {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px 12px 32px 12px;
+}
+
+/* The exact phone device border from the 4 uploaded wireframe images */
+.phone-mockup-frame {
+  width: 100%;
+  max-width: 380px;
+  min-height: 720px;
+  background-color: var(--bg-white);
+  border: 2.5px solid var(--frame-border);
+  border-radius: 36px;
+  padding: 18px 16px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 16px 40px rgba(22, 54, 92, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Screen visibility toggling */
+.app-screen {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+}
+
+.app-screen.active {
+  display: flex;
+  animation: fadeIn 0.18s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Top Dark Navy Header Pill (Screens 1, 2, 3, 4) */
+.screen-navy-header {
+  background-color: var(--navy-header);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 1.22rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 11px 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 5px rgba(23, 55, 94, 0.15);
+  letter-spacing: 0.2px;
+  user-select: none;
+}
+
+/* Subtitles / Section Titles */
+.section-title-navy {
+  color: var(--navy-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 10px 0 12px 0;
+  line-height: 1.35;
+}
+
+/* Custom Input Styles */
+.form-group-custom {
+  margin-bottom: 14px;
+}
+
+.label-navy {
+  display: block;
+  color: var(--navy-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.input-custom {
+  width: 100%;
+  border: 1px solid var(--box-border);
+  border-radius: 8px;
+  background-color: var(--bg-white);
+  padding: 11px 14px;
+  font-size: 0.92rem;
+  color: var(--text-dark);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: inherit;
+}
+
+.input-custom:focus {
+  border-color: var(--btn-blue);
+  box-shadow: 0 0 0 3px rgba(53, 123, 181, 0.16);
+}
+
+.input-custom::placeholder {
+  color: var(--text-placeholder);
+}
+
+/* Primary Medium Blue Action Buttons */
+.btn-blue-action {
+  display: block;
+  width: 100%;
+  background-color: var(--btn-blue);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  padding: 11px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.08s ease;
+  text-decoration: none;
+  font-family: inherit;
+  margin-bottom: 12px;
+}
+
+.btn-blue-action:hover {
+  background-color: var(--btn-blue-hover);
+}
+
+.btn-blue-action:active {
+  background-color: var(--btn-blue-active);
+  transform: scale(0.99);
+}
+
+/* White Information Box with Border */
+.info-box-white {
+  background-color: var(--bg-white);
+  border: 1px solid var(--box-border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+/* Light Blue Filled Status Box */
+.info-box-pale-blue {
+  background-color: var(--pale-blue-bg);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.text-status-green {
+  color: var(--status-green);
+}
+
+.text-status-red {
+  color: var(--status-red);
+}
+
+/* Helper / Subtext */
+.helper-text-muted {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 4px;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.alert-subtext-left {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+/* Spacer to push bottom nav down */
+.screen-bottom-spacer {
+  flex: 1;
+  min-height: 24px;
+}
+
+/* Bottom Navigation Bar (Pill with dividers) */
+.phone-bottom-nav {
+  background-color: var(--pale-blue-bg);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #5d7890;
+  font-weight: 600;
+  margin-top: auto;
+  user-select: none;
+}
+
+.bottom-nav-link {
+  color: #5d7890;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.bottom-nav-link:hover {
+  color: var(--navy-header);
+}
+
+.bottom-nav-link.nav-active {
+  color: var(--navy-header);
+  font-weight: 700;
+}
+
+.nav-divider {
+  color: #9cb1c4;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+/* Subtext in cards */
+.card-subtext {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 3px 0 6px 0;
+  font-weight: 500;
+}
+
+/* Toast Notification */
+.app-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1e293b;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  display: none;
+  animation: toastFadeIn 0.2s ease-in-out;
+  text-align: center;
+  max-width: 90%;
+}
+
+@keyframes toastFadeIn {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Responsive adjustment for small screens */
+@media (max-width: 440px) {
+  .app-canvas {
+    padding: 6px;
+  }
+  .phone-mockup-frame {
+    max-width: 100%;
+    min-height: calc(100vh - 70px);
+    margin: 4px auto;
+    border-radius: 28px;
+    padding: 14px 12px 10px 12px;
+  }
+}
